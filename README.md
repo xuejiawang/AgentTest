@@ -94,6 +94,11 @@ curl -X POST http://localhost:8000/chat \
 
 Expected `action_taken`: `asked_clarification`.
 
+
+## New teammate onboarding
+
+For a detailed walkthrough of the codebase, business flows, safety boundaries, mock data, and debugging checklist, see [`docs/project_onboarding_guide.md`](docs/project_onboarding_guide.md).
+
 ## Safety notes
 
 - Refunds require `validate` before `commit`.
