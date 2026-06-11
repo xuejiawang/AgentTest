@@ -9,7 +9,9 @@ AMOUNT_RE = re.compile(r"\$\s*(\d+(?:\.\d{1,2})?)")
 
 
 def classify_intent(message: str) -> tuple[Intent, float]:
+    """基于关键词识别客户意图，并返回供升级逻辑使用的置信度。"""
     text = message.lower()
+    # 关键点：退款相关词优先识别，确保高风险写操作先进入退款策略校验。
     if any(word in text for word in ["refund", "money back", "damaged", "not refundable"]):
         return Intent.refund_request, 0.92
     if any(word in text for word in ["return", "send back"]):
@@ -24,18 +26,22 @@ def classify_intent(message: str) -> tuple[Intent, float]:
 
 
 def extract_order_id(message: str) -> str | None:
+    """从客户消息中提取订单号；未找到时返回 None 触发澄清流程。"""
     match = ORDER_RE.search(message)
     return match.group(1) if match else None
 
 
 def extract_amount_cents(message: str) -> int | None:
+    """从美元金额表达中提取退款金额，并统一转换为分。"""
     match = AMOUNT_RE.search(message)
     if not match:
         return None
+    # 关键点：内部金额全部使用 cents，避免浮点金额在策略判断中混用。
     return int(round(float(match.group(1)) * 100))
 
 
 def infer_reason_code(message: str) -> str:
+    """根据消息内容推断退款原因码，作为幂等键和工具审计的一部分。"""
     text = message.lower()
     if "damaged" in text or "broken" in text:
         return "damaged_item"

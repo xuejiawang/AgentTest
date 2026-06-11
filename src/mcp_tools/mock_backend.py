@@ -127,9 +127,12 @@ _INITIAL_ORDERS = deepcopy(ORDERS)
 
 
 def reset_runtime_state() -> None:
+    """重置 mock 运行时状态：供测试在用例之间清空退款、工单和审计记录。"""
+    # 关键点：先清空可变运行数据，确保测试之间不会互相污染。
     VALIDATED_REFUNDS.clear()
     COMMITTED_REFUNDS.clear()
     ESCALATION_TICKETS.clear()
     AUDIT_LOG.clear()
+    # 关键点：订单数据会被退款流程修改，因此每次重置都恢复初始快照。
     ORDERS.clear()
     ORDERS.update(deepcopy(_INITIAL_ORDERS))

@@ -15,6 +15,8 @@ class GetCustomerInput(BaseModel):
 
     @model_validator(mode="after")
     def has_lookup_key(self):
+        """校验客户查询条件：customer_id 和 email 至少需要提供一个。"""
+        # 关键点：缺少查询键时直接阻止工具执行，避免无条件扫描客户数据。
         if not self.customer_id and not self.email:
             raise ValueError("customer_id or email is required")
         return self

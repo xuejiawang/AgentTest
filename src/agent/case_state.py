@@ -71,7 +71,9 @@ class CaseState(BaseModel):
     metadata: dict[str, Any] = Field(default_factory=dict)
 
     def public_dict(self) -> dict[str, Any]:
+        """生成可对外返回的案件状态：移除内部授权动作等不应暴露字段。"""
         data = self.model_dump(mode="json")
+        # 关键点：allowed_actions 属于内部工具/权限信息，不能直接返回给客户侧。
         if data.get("customer"):
             data["customer"].pop("allowed_actions", None)
         return data
